@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nido — Ni una llamada perdida</title>
+<meta name="description" content="Nido contesta su teléfono, responde los mensajes y agenda citas las 24 horas, en su idioma. Para que nunca pierda otro cliente por no llegar al teléfono." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --primary:#C75B39;      /* terracotta */
+    --primary-deep:#A8462A;
+    --accent:#E2A23B;       /* warm gold */
+    --ink:#211A15;          /* warm near-black */
+    --ink-soft:#5c5046;
+    --bg:#F7F1E7;           /* cream */
+    --bg-card:#FFFDF8;
+    --line:#E7DECF;
+    --green:#3f7d5b;
+    --shadow:0 18px 50px -22px rgba(33,26,21,.35);
+    --shadow-sm:0 8px 22px -14px rgba(33,26,21,.3);
+    --radius:20px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    color:var(--ink);background:var(--bg);line-height:1.55;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  h1,h2,h3,.serif{font-family:'Fraunces',Georgia,serif;font-weight:600;line-height:1.08;letter-spacing:-.01em}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 22px}
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;font-weight:600;font-size:1rem;
+    padding:15px 26px;border-radius:999px;border:none;cursor:pointer;transition:.2s ease;
+    font-family:'Inter',sans-serif;
+  }
+  .btn-primary{background:var(--primary);color:#fff;box-shadow:var(--shadow-sm)}
+  .btn-primary:hover{background:var(--primary-deep);transform:translateY(-2px)}
+  .btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--primary);color:var(--primary)}
+  .eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--primary)}
+  .reveal{opacity:0;transform:translateY(22px);transition:.7s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  /* NAV */
+  header.nav{position:sticky;top:0;z-index:50;background:rgba(247,241,231,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:68px}
+  .logo{display:flex;align-items:center;gap:10px;font-family:'Fraunces',serif;font-weight:600;font-size:1.4rem}
+  .logo .mark{width:34px;height:34px}
+  .nav-links{display:flex;align-items:center;gap:26px}
+  .nav-links a{font-size:.94rem;font-weight:500;color:var(--ink-soft)}
+  .nav-links a:hover{color:var(--ink)}
+  .langpick{position:relative}
+  .langbtn{display:flex;align-items:center;gap:7px;background:var(--bg-card);border:1px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer;font-weight:600;font-size:.9rem;font-family:'Inter'}
+  .langmenu{position:absolute;right:0;top:46px;background:var(--bg-card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;min-width:188px;display:none}
+  .langmenu.open{display:block}
+  .langmenu button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:none;padding:10px 12px;border-radius:9px;cursor:pointer;font-size:.92rem;font-family:'Inter';color:var(--ink);text-align:left}
+  .langmenu button:hover{background:var(--bg)}
+  .langmenu .soon{margin-left:auto;font-size:.66rem;font-weight:700;color:var(--accent);background:#fbf1da;padding:2px 7px;border-radius:6px;text-transform:uppercase;letter-spacing:.05em}
+  .navtoggle{display:none}
+
+  /* HERO */
+  .hero{position:relative;padding:64px 0 30px;overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 420px at 78% -8%,rgba(226,162,59,.20),transparent 60%),radial-gradient(700px 400px at 0% 110%,rgba(199,91,57,.12),transparent 60%);pointer-events:none}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:50px;align-items:center;position:relative}
+  .hero h1{font-size:clamp(2.4rem,5.1vw,4rem);margin:16px 0 18px}
+  .hero h1 .hl{color:var(--primary);position:relative;white-space:nowrap}
+  .hero h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:.06em;height:.28em;background:rgba(226,162,59,.34);z-index:-1;border-radius:3px}
+  .hero p.sub{font-size:1.16rem;color:var(--ink-soft);max-width:35ch;margin-bottom:26px}
+  .hero-cta{display:flex;gap:13px;flex-wrap:wrap;align-items:center}
+  .hero-trust{display:flex;gap:20px;margin-top:26px;flex-wrap:wrap}
+  .hero-trust div{font-size:.86rem;color:var(--ink-soft);display:flex;align-items:center;gap:7px}
+  .hero-trust b{color:var(--ink)}
+
+  /* PHONE / DEMO CARD in hero */
+  .phone{
+    position:relative;background:var(--ink);border-radius:34px;padding:13px;box-shadow:var(--shadow);
+    width:300px;margin:0 auto;border:1px solid #000;
+  }
+  .phone-screen{background:linear-gradient(170deg,#23170f,#3a2418);border-radius:24px;overflow:hidden;height:540px;display:flex;flex-direction:column}
+  .call-top{padding:22px 20px 16px;text-align:center;color:#f7eede}
+  .call-top .who{font-family:'Fraunces',serif;font-size:1.32rem;font-weight:600}
+  .call-top .status{font-size:.82rem;opacity:.7;margin-top:3px;letter-spacing:.02em}
+  .avatar{width:78px;height:78px;border-radius:50%;margin:6px auto 12px;background:radial-gradient(circle at 35% 30%,var(--accent),var(--primary));display:flex;align-items:center;justify-content:center;font-size:2rem}
+  .avatar.ring{animation:ringpulse 1s ease-out infinite}
+  @keyframes ringpulse{0%{box-shadow:0 0 0 0 rgba(226,162,59,.55)}100%{box-shadow:0 0 0 26px rgba(226,162,59,0)}}
+  .transcript{flex:1;padding:6px 16px 12px;overflow-y:auto;display:flex;flex-direction:column;gap:9px}
+  .bubble{max-width:84%;padding:10px 13px;border-radius:15px;font-size:.86rem;line-height:1.4;animation:pop .35s ease}
+  .bubble.ai{background:#fff7ec;color:#2a1d13;border-bottom-left-radius:5px;align-self:flex-start}
+  .bubble.caller{background:var(--primary);color:#fff;border-bottom-right-radius:5px;align-self:flex-end}
+  @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+  .call-actions{padding:14px 16px 20px;display:flex;flex-direction:column;gap:9px;background:rgba(0,0,0,.18)}
+  .demo-input{display:flex;gap:7px}
+  .demo-input input{flex:1;border:none;border-radius:11px;padding:11px 13px;font-size:.86rem;font-family:'Inter';background:#fbf3e6;color:#2a1d13}
+  .callbtn{background:var(--green);color:#fff;border:none;border-radius:11px;padding:12px;font-weight:700;cursor:pointer;font-family:'Inter';font-size:.92rem;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s}
+  .callbtn:hover{filter:brightness(1.07)}
+  .callbtn.hangup{background:#b23b2e}
+  .demo-hint{font-size:.72rem;color:#e8d9c4;opacity:.75;text-align:center}
+
+  /* SECTIONS */
+  section{padding:70px 0}
+  .sec-head{text-align:center;max-width:680px;margin:0 auto 46px}
+  .sec-head h2{font-size:clamp(1.9rem,3.6vw,2.7rem);margin:12px 0 12px}
+  .sec-head p{color:var(--ink-soft);font-size:1.08rem}
+
+  /* PAIN strip */
+  .pain{background:var(--ink);color:#f4 ece0;color:#f4ece0}
+  .pain .wrap{text-align:center}
+  .pain h2{color:#fff;font-size:clamp(1.9rem,3.8vw,2.8rem);max-width:18ch;margin:0 auto 14px}
+  .pain .big{font-size:clamp(3rem,8vw,5rem);color:var(--accent);font-family:'Fraunces',serif;font-weight:700;line-height:1}
+  .pain .stat-row{display:flex;gap:34px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+  .pain .stat{max-width:230px}
+  .pain .stat .n{font-size:2.4rem;font-family:'Fraunces',serif;color:#fff;font-weight:600}
+  .pain .stat p{color:#cdbfae;font-size:.95rem;margin-top:4px}
+
+  /* STEPS */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .step{background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);padding:30px 26px;position:relative}
+  .step .num{width:42px;height:42px;border-radius:12px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:1.3rem;font-weight:600;margin-bottom:16px}
+  .step h3{font-size:1.28rem;margin-bottom:8px}
+  .step p{color:var(--ink-soft);font-size:.97rem}
+
+  /* WEDGE */
+  .wedge{background:linear-gradient(160deg,#fbf1dd,#f6e8d2);border-radius:28px;padding:50px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;border:1px solid var(--line)}
+  .wedge .eyebrow{color:var(--primary-deep)}
+  .wedge h2{font-size:clamp(1.8rem,3.4vw,2.5rem);margin:12px 0 14px}
+  .wedge p{color:var(--ink-soft);font-size:1.06rem;margin-bottom:10px}
+  .wedge ul{list-style:none;margin:16px 0 0}
+  .wedge li{display:flex;gap:11px;align-items:flex-start;margin-bottom:11px;font-size:1rem}
+  .wedge li svg{flex-shrink:0;margin-top:3px}
+  /* whatsapp proof */
+  .wa{background:#075E54;border-radius:20px;padding:14px;box-shadow:var(--shadow)}
+  .wa-head{color:#fff;font-size:.85rem;font-weight:600;padding:4px 6px 10px;display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(255,255,255,.12)}
+  .wa-body{background:#ECE5DD url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' opacity='.4'%3E%3C/svg%3E");border-radius:0 0 12px 12px;padding:14px 11px;display:flex;flex-direction:column;gap:8px}
+  .wa-msg{background:#fff;align-self:flex-start;max-width:88%;padding:8px 11px;border-radius:9px;font-size:.84rem;box-shadow:0 1px 1px rgba(0,0,0,.12);line-height:1.4}
+  .wa-msg.me{background:#DCF8C6;align-self:flex-end}
+  .wa-msg .t{font-size:.62rem;color:#888;text-align:right;margin-top:2px}
+
+  /* PRICING */
+  .price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:stretch}
+  .pcard{background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);padding:30px 26px;display:flex;flex-direction:column;position:relative}
+  .pcard.feat{border:2px solid var(--primary);box-shadow:var(--shadow);transform:scale(1.03)}
+  .pcard .tag{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 14px;border-radius:999px}
+  .pcard h3{font-size:1.4rem;margin-bottom:4px}
+  .pcard .pdesc{color:var(--ink-soft);font-size:.88rem;min-height:38px}
+  .pcard .price{font-family:'Fraunces',serif;font-size:2.7rem;font-weight:600;margin:10px 0 2px}
+  .pcard .price span{font-size:1rem;color:var(--ink-soft);font-family:'Inter';font-weight:500}
+  .pcard .cap{font-size:.84rem;color:var(--primary);font-weight:600;margin-bottom:16px}
+  .pcard ul{list-style:none;margin:0 0 22px;flex:1}
+  .pcard li{font-size:.92rem;padding:7px 0;display:flex;gap:9px;align-items:flex-start;border-top:1px solid var(--line)}
+  .pcard li:first-child{border-top:none}
+  .price-foot{text-align:center;margin-top:26px;color:var(--ink-soft);font-size:.98rem}
+  .price-foot b{color:var(--ink)}
+
+  /* FAQ */
+  .faq{max-width:780px;margin:0 auto}
+  .qa{border-bottom:1px solid var(--line)}
+  .qa button{width:100%;text-align:left;background:none;border:none;padding:22px 4px;font-size:1.12rem;font-weight:600;font-family:'Fraunces',serif;color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px}
+  .qa .ans{max-height:0;overflow:hidden;transition:.35s ease;color:var(--ink-soft)}
+  .qa .ans p{padding:0 4px 22px;font-size:1rem}
+  .qa.open .ans{max-height:300px}
+  .qa .chev{transition:.3s;color:var(--primary);flex-shrink:0}
+  .qa.open .chev{transform:rotate(180deg)}
+
+  /* BOOK */
+  .book{background:var(--ink);border-radius:28px;padding:54px;display:grid;grid-template-columns:1fr 1fr;gap:46px;align-items:center;color:#f4ece0}
+  .book h2{color:#fff;font-size:clamp(1.9rem,3.6vw,2.7rem);margin-bottom:14px}
+  .book p{color:#cdbfae;font-size:1.05rem;margin-bottom:10px}
+  .book-form{background:var(--bg-card);border-radius:20px;padding:28px;color:var(--ink)}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:.85rem;font-weight:600;margin-bottom:6px}
+  .field input,.field select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;font-size:.96rem;font-family:'Inter';background:#fff;color:var(--ink)}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--primary)}
+  .book-form .btn-primary{width:100%;justify-content:center;margin-top:6px}
+  .form-success{display:none;text-align:center;padding:18px 6px}
+  .form-success.show{display:block}
+  .form-success .check{width:64px;height:64px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:2rem}
+
+  /* coming soon modal */
+  .modal{position:fixed;inset:0;background:rgba(33,26,21,.6);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:100;padding:22px}
+  .modal.open{display:flex}
+  .modal-card{background:var(--bg-card);border-radius:24px;padding:38px 34px;max-width:430px;width:100%;text-align:center;box-shadow:var(--shadow);position:relative}
+  .modal-card .seed{font-size:2.6rem;margin-bottom:10px}
+  .modal-card h3{font-size:1.6rem;margin-bottom:10px}
+  .modal-card p{color:var(--ink-soft);margin-bottom:18px}
+  .modal-card .close{position:absolute;top:14px;right:16px;background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--ink-soft)}
+  .modal-card input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:13px;margin-bottom:10px;font-family:'Inter';font-size:.95rem}
+  .modal-card .btn-primary{width:100%;justify-content:center}
+
+  /* FOOTER */
+  footer{background:var(--bg);border-top:1px solid var(--line);padding:48px 0 30px;font-size:.9rem;color:var(--ink-soft)}
+  .foot-grid{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;margin-bottom:28px}
+  .foot-grid .logo{color:var(--ink);font-size:1.2rem}
+  .legal{font-size:.78rem;line-height:1.6;max-width:560px}
+  .legal b{color:var(--ink-soft)}
+  .foot-bottom{border-top:1px solid var(--line);padding-top:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:.82rem}
+
+  @media(max-width:900px){
+    .hero-grid,.wedge,.book{grid-template-columns:1fr;gap:34px}
+    .steps,.price-grid{grid-template-columns:1fr}
+    .pcard.feat{transform:none}
+    .nav-links{display:none}
+    .phone{margin-top:8px}
+    .book,.wedge{padding:34px}
+    .hero p.sub{max-width:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= NAV ================= -->
+<header class="nav">
+  <div class="wrap nav-in">
+    <a href="#top" class="logo">
+      <svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <path d="M6 24c0-7 6-13 14-13s14 6 14 13" stroke="#C75B39" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M11 25c2.6-2.4 5.8-3.7 9-3.7s6.4 1.3 9 3.7" stroke="#E2A23B" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="20" cy="28.5" r="3.2" fill="#C75B39"/>
+      </svg>
+      Nido
+    </a>
+    <nav class="nav-links">
+      <a href="#how" data-i18n="nav_how">Cómo funciona</a>
+      <a href="#wedge" data-i18n="nav_proof">La prueba</a>
+      <a href="#pricing" data-i18n="nav_pricing">Precios</a>
+      <a href="#faq" data-i18n="nav_faq">Preguntas</a>
+    </nav>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="langpick">
+        <button class="langbtn" id="langbtn" aria-label="Language">
+          <span id="langflag">🇲🇽</span><span id="langname">Español</span>
+          <svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+        </button>
+        <div class="langmenu" id="langmenu">
+          <button data-lang="es"><span>🇲🇽</span> Español</button>
+          <button data-lang="en"><span>🇺🇸</span> English</button>
+          <button data-lang="pl"><span>🇵🇱</span> Polski <span class="soon" data-i18n="soon">Pronto</span></button>
+          <button data-lang="ru"><span>🇷🇺</span> Русский <span class="soon" data-i18n="soon">Pronto</span></button>
+          <button data-lang="zh"><span>🇨🇳</span> 中文 <span class="soon" data-i18n="soon">Pronto</span></button>
+        </div>
+      </div>
+      <a href="#book" class="btn btn-primary" style="padding:11px 20px;font-size:.92rem" data-i18n="nav_cta">Demo gratis</a>
+    </div>
+  </div>
+</header>
+
+<span id="top"></span>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow reveal" data-i18n="hero_eyebrow">Recepcionista con IA · 24/7 · En su idioma</div>
+      <h1 class="reveal" data-i18n-html="hero_h1">Cada llamada que usted no contesta, <span class="hl">la contesta su competencia</span>.</h1>
+      <p class="sub reveal" data-i18n="hero_sub">Nido contesta su teléfono, responde los mensajes perdidos y agenda citas las 24 horas — en español — para que nunca pierda otro trabajo por tener las manos ocupadas.</p>
+      <div class="hero-cta reveal">
+        <a href="#book" class="btn btn-primary" data-i18n="hero_cta1">Vea cuánto está perdiendo</a>
+        <a href="#demo" class="btn btn-ghost" data-i18n="hero_cta2">▶ Escúchelo contestar</a>
+      </div>
+      <div class="hero-trust reveal">
+        <div data-i18n="trust1">🪺 <b>Hecho en Chicago</b></div>
+        <div data-i18n="trust2">🗣️ <b>Hablamos su idioma</b></div>
+        <div data-i18n="trust3">⚡ <b>Funciona en días, no meses</b></div>
+      </div>
+    </div>
+
+    <!-- LIVE DEMO PHONE -->
+    <div id="demo" class="reveal">
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="call-top">
+            <div class="avatar" id="avatar">🪺</div>
+            <div class="who" id="callwho">Su recepcionista Nido</div>
+            <div class="status" id="callstatus" data-i18n="demo_idle">Escriba su negocio y toque Llamar</div>
+          </div>
+          <div class="transcript" id="transcript"></div>
+          <div class="call-actions">
+            <div class="demo-input">
+              <input id="bizname" type="text" placeholder="Taller Hernández" value="Taller Hernández" />
+              <button class="callbtn" id="callbtn" onclick="window.NIDO.toggleCall()">
+                <span id="callbtnlabel">📞</span>
+              </button>
+            </div>
+            <div class="demo-hint" data-i18n="demo_hint">Demo real: su navegador hablará en voz alta.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PAIN ================= -->
+<section class="pain">
+  <div class="wrap">
+    <div class="big reveal">85%</div>
+    <h2 class="reveal" data-i18n="pain_h2">de los clientes que llaman y nadie contesta, cuelgan y llaman al de enfrente.</h2>
+    <div class="stat-row">
+      <div class="stat reveal"><div class="n">1 de 3</div><p data-i18n="pain_s1">llamadas a negocios pequeños se quedan sin contestar.</p></div>
+      <div class="stat reveal"><div class="n">$1,200+</div><p data-i18n="pain_s2">es lo que vale un solo trabajo perdido en un taller o clínica.</p></div>
+      <div class="stat reveal"><div class="n">24/7</div><p data-i18n="pain_s3">noches, domingos, hora pico — Nido nunca deja sonar el teléfono.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOW ================= -->
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow" data-i18n="how_eyebrow">Sencillo de verdad</div>
+      <h2 data-i18n="how_h2">Usted no toca nada. Nosotros lo montamos.</h2>
+      <p data-i18n="how_p">En quince minutos nos cuenta de su negocio. El resto lo armamos nosotros y queda funcionando.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><div class="num">1</div><h3 data-i18n="how1_h">Contesta cada llamada</h3><p data-i18n="how1_p">Una voz amable en español atiende, responde preguntas y nunca deja a un cliente en el buzón — de día, de noche y en fin de semana.</p></div>
+      <div class="step reveal"><div class="num">2</div><h3 data-i18n="how2_h">Recupera lo perdido</h3><p data-i18n="how2_p">¿No alcanzó a contestar? Nido le manda un mensaje al instante: "Disculpe que no contestamos, ¿le agendo?" Así no se le va el cliente.</p></div>
+      <div class="step reveal"><div class="num">3</div><h3 data-i18n="how3_h">Agenda y le avisa</h3><p data-i18n="how3_p">Pone la cita en su calendario, le recuerda al cliente para que no falte, y cada lunes usted recibe el reporte: cuántos trabajos le trajimos.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WEDGE ================= -->
+<section id="wedge">
+  <div class="wrap">
+    <div class="wedge reveal">
+      <div>
+        <div class="eyebrow" data-i18n="wedge_eyebrow">Empezamos probándolo</div>
+        <h2 data-i18n="wedge_h2">Primero le traemos dinero. Después hablamos del mes.</h2>
+        <p data-i18n="wedge_p">Antes de que pague un solo mes, déme su lista de clientes viejos — los que se enfriaron, los que no volvieron. Esta semana le agendamos trabajos reales de esa lista. Usted ve el dinero primero.</p>
+        <ul>
+          <li data-i18n="wedge_l1"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#3f7d5b"/><path d="M6 10.5l2.5 2.5L14 7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> Sin riesgo: ve los trabajos agendados antes de pagar.</li>
+          <li data-i18n="wedge_l2"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#3f7d5b"/><path d="M6 10.5l2.5 2.5L14 7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> Es dinero que ya tenía dormido en su teléfono.</li>
+          <li data-i18n="wedge_l3"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#3f7d5b"/><path d="M6 10.5l2.5 2.5L14 7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> Un solo trabajo recuperado paga el mes completo.</li>
+        </ul>
+      </div>
+      <!-- WhatsApp proof -->
+      <div class="wa reveal">
+        <div class="wa-head">🪺 Nido · <span data-i18n="wa_status">en línea</span></div>
+        <div class="wa-body">
+          <div class="wa-msg" data-i18n="wa1">Don Luis, le mandamos mensaje a sus 380 clientes viejos esta semana 👇<div class="t">9:02</div></div>
+          <div class="wa-msg me" data-i18n="wa2">Aquí están los <b>11 trabajos</b> ya agendados — ~<b>$2,640</b> en total. Y apenas empezamos.<div class="t">9:03 ✓✓</div></div>
+          <div class="wa-msg" data-i18n="wa3">🔥 órale, ¿y eso de gente que ya ni me acordaba?<div class="t">9:05</div></div>
+          <div class="wa-msg me" data-i18n="wa4">Esos mismos. Imagínese con las llamadas nuevas también atendidas.<div class="t">9:06 ✓✓</div></div>
+        </div>
+      </div>
+    </div>
+    <p style="text-align:center;font-size:.78rem;color:var(--ink-soft);margin-top:14px" data-i18n="wa_note">Ejemplo ilustrativo de una campaña de reactivación de la primera semana.</p>
+  </div>
+</section>
+
+<!-- ================= PRICING ================= -->
+<section id="pricing" style="background:linear-gradient(180deg,transparent,rgba(226,162,59,.06))">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow" data-i18n="price_eyebrow">Precios claros</div>
+      <h2 data-i18n="price_h2">Un precio justo. Sin letras chiquitas.</h2>
+      <p data-i18n="price_p">Paga por las llamadas que atendemos, no por su tipo de negocio. Un taller y un dentista pagan igual — porque lo que compra es el mismo: nunca volver a perder un cliente.</p>
+    </div>
+    <div class="price-grid">
+      <div class="pcard reveal">
+        <h3 data-i18n="p1_name">Comienza</h3>
+        <div class="pdesc" data-i18n="p1_desc">Para el negocio de un solo dueño que apenas se moderniza.</div>
+        <div class="price">$297<span>/mes</span></div>
+        <div class="cap" data-i18n="p1_cap">Hasta 150 llamadas/mes</div>
+        <ul>
+          <li data-i18n="p1_f1">✓ Recepcionista IA 24/7 en español</li>
+          <li data-i18n="p1_f2">✓ Agenda citas en su calendario</li>
+          <li data-i18n="p1_f3">✓ Mensaje automático a llamadas perdidas</li>
+          <li data-i18n="p1_f4">✓ Un número local + transcripciones</li>
+        </ul>
+        <a href="#book" class="btn btn-ghost" style="justify-content:center" data-i18n="p_btn">Empezar</a>
+      </div>
+      <div class="pcard feat reveal">
+        <div class="tag" data-i18n="p2_tag">Más popular</div>
+        <h3 data-i18n="p2_name">Crece</h3>
+        <div class="pdesc" data-i18n="p2_desc">Para el negocio con teléfono que no para de sonar.</div>
+        <div class="price">$497<span>/mes</span></div>
+        <div class="cap" data-i18n="p2_cap">Hasta 500 llamadas/mes</div>
+        <ul>
+          <li data-i18n="p2_f1">✓ Todo lo de Comienza</li>
+          <li data-i18n="p2_f2">✓ Conversaciones por texto de ida y vuelta</li>
+          <li data-i18n="p2_f3">✓ Recordatorios que bajan las faltas</li>
+          <li data-i18n="p2_f4">✓ Guion a la medida de su negocio</li>
+          <li data-i18n="p2_f5">✓ Ajustes cada dos semanas</li>
+        </ul>
+        <a href="#book" class="btn btn-primary" style="justify-content:center" data-i18n="p_btn2">Empezar ahora</a>
+      </div>
+      <div class="pcard reveal">
+        <h3 data-i18n="p3_name">Escala</h3>
+        <div class="pdesc" data-i18n="p3_desc">Para varios locales o un volumen alto de llamadas.</div>
+        <div class="price">$797<span>/mes</span></div>
+        <div class="cap" data-i18n="p3_cap">Hasta 1,500 llamadas/mes</div>
+        <ul>
+          <li data-i18n="p3_f1">✓ Todo lo de Crece</li>
+          <li data-i18n="p3_f2">✓ Varios números / sucursales</li>
+          <li data-i18n="p3_f3">✓ Campañas de reactivación y reseñas</li>
+          <li data-i18n="p3_f4">✓ Llamada mensual de estrategia</li>
+        </ul>
+        <a href="#book" class="btn btn-ghost" style="justify-content:center" data-i18n="p_btn">Empezar</a>
+      </div>
+    </div>
+    <p class="price-foot reveal" data-i18n-html="price_foot"><b>Instalación única $497</b> — nosotros lo montamos todo. ¿Negocio de alto valor (dental, abogado, techos)? Pregunte por el plan de <b>pago por cita agendada</b>. Pague un año y le regalamos 2 meses.</p>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow" data-i18n="faq_eyebrow">Lo que todos preguntan</div>
+      <h2 data-i18n="faq_h2">Sus dudas, contestadas claro</h2>
+    </div>
+    <div class="faq" id="faqlist">
+      <!-- filled by JS for clean i18n -->
+    </div>
+  </div>
+</section>
+
+<!-- ================= BOOK ================= -->
+<section id="book">
+  <div class="wrap">
+    <div class="book reveal">
+      <div>
+        <div class="eyebrow" style="color:var(--accent)" data-i18n="book_eyebrow">Su demo gratis</div>
+        <h2 data-i18n="book_h2">Escuche su propia recepcionista. Hoy.</h2>
+        <p data-i18n="book_p">Déjenos sus datos y le escribimos por WhatsApp — sin compromiso. Le mostramos cuánto está perdiendo en llamadas y le dejamos oír cómo sonaría su negocio con Nido contestando.</p>
+        <p style="margin-top:14px" data-i18n="book_p2">Sin contratos largos. Sin enredos. Y si la primera semana no le traemos trabajos, no hay nada que perder.</p>
+      </div>
+      <div class="book-form">
+        <form id="bookform" onsubmit="return window.NIDO.book(event)">
+          <div class="field"><label data-i18n="f_name">Su nombre</label><input name="name" required placeholder="Luis Hernández" /></div>
+          <div class="field"><label data-i18n="f_biz">Su negocio</label><input name="biz" required placeholder="Taller Hernández" /></div>
+          <div class="field"><label data-i18n="f_phone">WhatsApp / Teléfono</label><input name="phone" required placeholder="(312) 555-0142" /></div>
+          <div class="field"><label data-i18n="f_type">Tipo de negocio</label>
+            <select name="type">
+              <option data-i18n="f_t1">Taller / Mecánico</option>
+              <option data-i18n="f_t2">Dental / Clínica</option>
+              <option data-i18n="f_t3">Salón / Barbería</option>
+              <option data-i18n="f_t4">Restaurante</option>
+              <option data-i18n="f_t5">Construcción / Contratista</option>
+              <option data-i18n="f_t6">Abogado / Inmigración</option>
+              <option data-i18n="f_t7">Otro</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary" data-i18n="f_submit">Quiero mi demo gratis</button>
+        </form>
+        <div class="form-success" id="booksuccess">
+          <div class="check">✓</div>
+          <h3 class="serif" style="font-size:1.4rem;margin-bottom:8px" data-i18n="f_ok_h">¡Listo!</h3>
+          <p style="color:var(--ink-soft)" data-i18n="f_ok_p">Le escribimos por WhatsApp muy pronto. Tenga su lista de clientes viejos a la mano — ahí empieza lo bueno.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="logo" style="margin-bottom:10px">🪺 Nido</div>
+        <div data-i18n="foot_tag" style="max-width:240px">Ni una llamada perdida. Ni un cliente perdido.</div>
+      </div>
+      <div class="legal">
+        <p data-i18n="foot_legal"><b>Aviso:</b> Nido es un servicio de recepcionista virtual. Todas las llamadas incluyen un aviso de grabación al inicio, conforme a la ley de Illinois (consentimiento de todas las partes). Esta página es informativa y no constituye asesoría legal. Confirme los requisitos de grabación de su estado antes de usar el servicio.</p>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <div>© 2026 Nido · Chicago, IL</div>
+      <div data-i18n="foot_made">Hecho con cariño para los negocios de nuestra comunidad.</div>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ COMING SOON MODAL ============ -->
+<div class="modal" id="soonmodal">
+  <div class="modal-card">
+    <button class="close" onclick="window.NIDO.closeModal()">×</button>
+    <div class="seed">🌱</div>
+    <h3 id="soon_h">Nido llega pronto a su comunidad</h3>
+    <p id="soon_p">Estamos afinando la voz para que suene perfecta. Déjenos su contacto y será de los primeros.</p>
+    <input id="soon_email" type="text" placeholder="WhatsApp o correo" />
+    <button class="btn btn-primary" onclick="window.NIDO.joinWaitlist()" id="soon_btn">Avísenme</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   NIDO — front-end. i18n + live voice demo + booking.
+   No backend required. Hooks marked TODO connect to GHL/Calendly.
+   ============================================================ */
+(function(){
+  "use strict";
+
+  // ---------- i18n dictionaries ----------
+  const I18N = {
+    es:{
+      _flag:"🇲🇽",_name:"Español",_htmlLang:"es",_speak:"es-US",
+      nav_how:"Cómo funciona",nav_proof:"La prueba",nav_pricing:"Precios",nav_faq:"Preguntas",nav_cta:"Demo gratis",
+      hero_eyebrow:"Recepcionista con IA · 24/7 · En su idioma",
+      hero_h1:'Cada llamada que usted no contesta, <span class="hl">la contesta su competencia</span>.',
+      hero_sub:"Nido contesta su teléfono, responde los mensajes perdidos y agenda citas las 24 horas — en español — para que nunca pierda otro trabajo por tener las manos ocupadas.",
+      hero_cta1:"Vea cuánto está perdiendo",hero_cta2:"▶ Escúchelo contestar",
+      trust1:"🪺 <b>Hecho en Chicago</b>",trust2:"🗣️ <b>Hablamos su idioma</b>",trust3:"⚡ <b>Funciona en días, no meses</b>",
+      demo_idle:"Escriba su negocio y toque Llamar",demo_hint:"Demo real: su navegador hablará en voz alta.",
+      demo_ringing:"Sonando…",demo_live:"En llamada · en vivo",demo_ended:"Llamada terminada · toque para repetir",
+      pain_h2:"de los clientes que llaman y nadie contesta, cuelgan y llaman al de enfrente.",
+      pain_s1:"llamadas a negocios pequeños se quedan sin contestar.",
+      pain_s2:"es lo que vale un solo trabajo perdido en un taller o clínica.",
+      pain_s3:"noches, domingos, hora pico — Nido nunca deja sonar el teléfono.",
+      how_eyebrow:"Sencillo de verdad",how_h2:"Usted no toca nada. Nosotros lo montamos.",
+      how_p:"En quince minutos nos cuenta de su negocio. El resto lo armamos nosotros y queda funcionando.",
+      how1_h:"Contesta cada llamada",how1_p:"Una voz amable en español atiende, responde preguntas y nunca deja a un cliente en el buzón — de día, de noche y en fin de semana.",
+      how2_h:"Recupera lo perdido",how2_p:'¿No alcanzó a contestar? Nido le manda un mensaje al instante: "Disculpe que no contestamos, ¿le agendo?" Así no se le va el cliente.',
+      how3_h:"Agenda y le avisa",how3_p:"Pone la cita en su calendario, le recuerda al cliente para que no falte, y cada lunes usted recibe el reporte: cuántos trabajos le trajimos.",
+      wedge_eyebrow:"Empezamos probándolo",wedge_h2:"Primero le traemos dinero. Después hablamos del mes.",
+      wedge_p:"Antes de que pague un solo mes, déme su lista de clientes viejos — los que se enfriaron, los que no volvieron. Esta semana le agendamos trabajos reales de esa lista. Usted ve el dinero primero.",
+      wedge_l1:"Sin riesgo: ve los trabajos agendados antes de pagar.",
+      wedge_l2:"Es dinero que ya tenía dormido en su teléfono.",
+      wedge_l3:"Un solo trabajo recuperado paga el mes completo.",
+      wa_status:"en línea",
+      wa1:"Don Luis, le mandamos mensaje a sus 380 clientes viejos esta semana 👇",
+      wa2:"Aquí están los <b>11 trabajos</b> ya agendados — ~<b>$2,640</b> en total. Y apenas empezamos.",
+      wa3:"🔥 órale, ¿y eso de gente que ya ni me acordaba?",
+      wa4:"Esos mismos. Imagínese con las llamadas nuevas también atendidas.",
+      wa_note:"Ejemplo ilustrativo de una campaña de reactivación de la primera semana.",
+      price_eyebrow:"Precios claros",price_h2:"Un precio justo. Sin letras chiquitas.",
+      price_p:"Paga por las llamadas que atendemos, no por su tipo de negocio. Un taller y un dentista pagan igual — porque lo que compra es el mismo: nunca volver a perder un cliente.",
+      p1_name:"Comienza",p1_desc:"Para el negocio de un solo dueño que apenas se moderniza.",p1_cap:"Hasta 150 llamadas/mes",
+      p1_f1:"✓ Recepcionista IA 24/7 en español",p1_f2:"✓ Agenda citas en su calendario",p1_f3:"✓ Mensaje automático a llamadas perdidas",p1_f4:"✓ Un número local + transcripciones",
+      p2_tag:"Más popular",p2_name:"Crece",p2_desc:"Para el negocio con teléfono que no para de sonar.",p2_cap:"Hasta 500 llamadas/mes",
+      p2_f1:"✓ Todo lo de Comienza",p2_f2:"✓ Conversaciones por texto de ida y vuelta",p2_f3:"✓ Recordatorios que bajan las faltas",p2_f4:"✓ Guion a la medida de su negocio",p2_f5:"✓ Ajustes cada dos semanas",
+      p3_name:"Escala",p3_desc:"Para varios locales o un volumen alto de llamadas.",p3_cap:"Hasta 1,500 llamadas/mes",
+      p3_f1:"✓ Todo lo de Crece",p3_f2:"✓ Varios números / sucursales",p3_f3:"✓ Campañas de reactivación y reseñas",p3_f4:"✓ Llamada mensual de estrategia",
+      p_btn:"Empezar",p_btn2:"Empezar ahora",
+      price_foot:'<b>Instalación única $497</b> — nosotros lo montamos todo. ¿Negocio de alto valor (dental, abogado, techos)? Pregunte por el plan de <b>pago por cita agendada</b>. Pague un año y le regalamos 2 meses.',
+      faq_eyebrow:"Lo que todos preguntan",faq_h2:"Sus dudas, contestadas claro",
+      book_eyebrow:"Su demo gratis",book_h2:"Escuche su propia recepcionista. Hoy.",
+      book_p:"Déjenos sus datos y le escribimos por WhatsApp — sin compromiso. Le mostramos cuánto está perdiendo en llamadas y le dejamos oír cómo sonaría su negocio con Nido contestando.",
+      book_p2:"Sin contratos largos. Sin enredos. Y si la primera semana no le traemos trabajos, no hay nada que perder.",
+      f_name:"Su nombre",f_biz:"Su negocio",f_phone:"WhatsApp / Teléfono",f_type:"Tipo de negocio",
+      f_t1:"Taller / Mecánico",f_t2:"Dental / Clínica",f_t3:"Salón / Barbería",f_t4:"Restaurante",f_t5:"Construcción / Contratista",f_t6:"Abogado / Inmigración",f_t7:"Otro",
+      f_submit:"Quiero mi demo gratis",f_ok_h:"¡Listo!",f_ok_p:"Le escribimos por WhatsApp muy pronto. Tenga su lista de clientes viejos a la mano — ahí empieza lo bueno.",
+      foot_tag:"Ni una llamada perdida. Ni un cliente perdido.",
+      foot_legal:"<b>Aviso:</b> Nido es un servicio de recepcionista virtual. Todas las llamadas incluyen un aviso de grabación al inicio, conforme a la ley de Illinois (consentimiento de todas las partes). Esta página es informativa y no constituye asesoría legal. Confirme los requisitos de grabación de su estado antes de usar el servicio.",
+      foot_made:"Hecho con cariño para los negocios de nuestra comunidad.",
+      soon:"Pronto",
+      faqs:[
+        ["Ya tengo quien contesta el teléfono","Perfecto. Nido no reemplaza a nadie — es el respaldo que agarra lo que se escapa: las noches, los domingos, y cuando su persona ya está en otra llamada o con las manos ocupadas. Esas llamadas perdidas son trabajos perdidos. Nido las cacha todas."],
+        ["¿No suena muy robótico? Mis clientes quieren una persona","Llámele usted mismo al número de demo antes de decidir. La mayoría no nota que es asistente — suena tranquila, en buen español, y si la llamada se pone complicada, se la pasa a una persona. Usted juzga con sus propios oídos."],
+        ["¿Esto es de a de veras o es estafa?","Buena pregunta — por eso empezamos al revés. Primero le traemos trabajos de su lista vieja, usted los ve agendados, y hasta entonces hablamos de pagar. Le damos el teléfono de otro dueño como usted para que le pregunte. Cara conocida, aquí en Chicago."],
+        ["No sé si me alcanza","Saque la cuenta: un solo trabajo recuperado — una reparación, una cita — ya pagó el mes. Lo caro no es Nido; lo caro es cada cliente que cuelga y se va con otro. Eso sí no se recupera."],
+        ["Estoy muy ocupado para ponerme a instalar cosas","Usted no instala nada. Son quince minutos contándonos de su negocio y nosotros lo montamos todo. Al día siguiente ya está contestando. Cero enredos."],
+        ["¿Graban las llamadas?","Sí, y siempre se avisa al principio de cada llamada, como lo pide la ley de Illinois. Es para su protección y la del cliente — queda el registro de cada cita y cada trabajo agendado."]
+      ]
+    },
+
+    en:{
+      _flag:"🇺🇸",_name:"English",_htmlLang:"en",_speak:"en-US",
+      nav_how:"How it works",nav_proof:"The proof",nav_pricing:"Pricing",nav_faq:"FAQ",nav_cta:"Free demo",
+      hero_eyebrow:"AI front desk · 24/7 · In your customers' language",
+      hero_h1:'Every call you don\'t answer, <span class="hl">your competitor does</span>.',
+      hero_sub:"Nido answers your phone, texts back missed calls, and books appointments 24/7 — in your customers' own language — so you never lose another job because your hands were full.",
+      hero_cta1:"See what you're losing",hero_cta2:"▶ Hear it answer",
+      trust1:"🪺 <b>Built in Chicago</b>",trust2:"🗣️ <b>We speak your language</b>",trust3:"⚡ <b>Live in days, not months</b>",
+      demo_idle:"Type your business and tap Call",demo_hint:"Real demo: your browser will speak out loud.",
+      demo_ringing:"Ringing…",demo_live:"On the call · live",demo_ended:"Call ended · tap to replay",
+      pain_h2:"of callers who reach no one hang up and call the next business on the list.",
+      pain_s1:"of calls to small businesses go unanswered.",
+      pain_s2:"is what a single missed job is worth at a shop or clinic.",
+      pain_s3:"nights, Sundays, rush hour — Nido never lets the phone ring out.",
+      how_eyebrow:"Genuinely simple",how_h2:"You touch nothing. We set it all up.",
+      how_p:"Spend fifteen minutes telling us about your business. We build the rest and it just works.",
+      how1_h:"Answers every call",how1_p:"A warm voice in your customer's language picks up, answers questions, and never drops anyone to voicemail — day, night, and weekends.",
+      how2_h:"Recovers the misses",how2_p:'Couldn\'t get to it? Nido texts back instantly: "Sorry we missed you — want me to book you in?" The customer stays yours.',
+      how3_h:"Books it and tells you",how3_p:"It drops the appointment on your calendar, reminds the customer so they show, and every Monday you get the report: how many jobs we brought you.",
+      wedge_eyebrow:"We start by proving it",wedge_h2:"We bring you money first. Then we talk about the month.",
+      wedge_p:"Before you pay a single month, give us your old customer list — the ones who went cold, the no-shows. This week we book real jobs from that list. You see the money first.",
+      wedge_l1:"Zero risk: you see jobs booked before you pay.",
+      wedge_l2:"It's money already asleep in your phone.",
+      wedge_l3:"One recovered job pays for the whole month.",
+      wa_status:"online",
+      wa1:"Luis, we messaged all 380 of your old customers this week 👇",
+      wa2:"Here are the <b>11 jobs</b> already booked — ~<b>$2,640</b> total. And we're just getting started.",
+      wa3:"🔥 wow, from people I didn't even remember?",
+      wa4:"Those exact ones. Now imagine your new calls getting answered too.",
+      wa_note:"Illustrative example of a first-week reactivation campaign.",
+      price_eyebrow:"Clear pricing",price_h2:"A fair price. No fine print.",
+      price_p:"You pay for the calls we answer, not for your type of business. A shop and a dentist pay the same — because what you're buying is the same: never losing a customer again.",
+      p1_name:"Start",p1_desc:"For the one-owner business getting modern.",p1_cap:"Up to 150 calls/mo",
+      p1_f1:"✓ 24/7 AI receptionist",p1_f2:"✓ Books to your calendar",p1_f3:"✓ Auto text-back on missed calls",p1_f4:"✓ One local number + transcripts",
+      p2_tag:"Most popular",p2_name:"Grow",p2_desc:"For the business whose phone won't stop ringing.",p2_cap:"Up to 500 calls/mo",
+      p2_f1:"✓ Everything in Start",p2_f2:"✓ Two-way text conversations",p2_f3:"✓ Reminders that cut no-shows",p2_f4:"✓ Script tailored to your business",p2_f5:"✓ Tuned every two weeks",
+      p3_name:"Scale",p3_desc:"For multiple locations or high call volume.",p3_cap:"Up to 1,500 calls/mo",
+      p3_f1:"✓ Everything in Grow",p3_f2:"✓ Multiple numbers / locations",p3_f3:"✓ Reactivation & review campaigns",p3_f4:"✓ Monthly strategy call",
+      p_btn:"Get started",p_btn2:"Start now",
+      price_foot:'<b>One-time setup $497</b> — we build everything for you. High-value business (dental, legal, roofing)? Ask about <b>pay-per-booked-appointment</b>. Pay yearly, get 2 months free.',
+      faq_eyebrow:"What everyone asks",faq_h2:"Your questions, answered straight",
+      book_eyebrow:"Your free demo",book_h2:"Hear your own receptionist. Today.",
+      book_p:"Leave your details and we'll message you on WhatsApp — no pressure. We'll show you what you're losing in missed calls and let you hear how your business would sound with Nido answering.",
+      book_p2:"No long contracts. No runaround. And if we don't book you jobs in the first week, there's nothing to lose.",
+      f_name:"Your name",f_biz:"Your business",f_phone:"WhatsApp / Phone",f_type:"Type of business",
+      f_t1:"Auto shop / Mechanic",f_t2:"Dental / Clinic",f_t3:"Salon / Barber",f_t4:"Restaurant",f_t5:"Construction / Contractor",f_t6:"Lawyer / Immigration",f_t7:"Other",
+      f_submit:"Get my free demo",f_ok_h:"Done!",f_ok_p:"We'll message you on WhatsApp very soon. Have your old customer list handy — that's where the good part starts.",
+      foot_tag:"Not one missed call. Not one lost customer.",
+      foot_legal:"<b>Notice:</b> Nido is a virtual receptionist service. Every call begins with a recording disclosure, in line with Illinois all-party consent law. This page is informational and is not legal advice. Confirm your state's recording requirements before using the service.",
+      foot_made:"Made with care for the businesses in our community.",
+      soon:"Soon",
+      faqs:[
+        ["I already have someone answering the phone","Perfect. Nido doesn't replace anyone — it's the backup that catches what slips through: nights, Sundays, and when your person is already on another call or has their hands full. Those missed calls are missed jobs. Nido catches them all."],
+        ["Doesn't it sound robotic? My customers want a person","Call the demo number yourself before you decide. Most people don't notice it's an assistant — it sounds calm and natural, and if a call gets complicated it hands off to a person. Judge it with your own ears."],
+        ["Is this for real, or a scam?","Fair question — that's why we do it backwards. First we book jobs from your old list, you see them on the calendar, and only then do we talk about paying. We'll give you another owner's number to call and ask. A real local face, here in Chicago."],
+        ["I'm not sure I can afford it","Do the math: one recovered job — a repair, an appointment — already paid for the month. Nido isn't the expensive part; the expensive part is every customer who hangs up and goes to the next guy. That you don't get back."],
+        ["I'm too busy to set things up","You set up nothing. It's fifteen minutes telling us about your business and we build it all. Next day it's answering. Zero hassle."],
+        ["Do you record the calls?","Yes, and there's always a notice at the start of every call, as Illinois law requires. It protects you and the customer — and it keeps a record of every appointment and job booked."]
+      ]
+    },
+
+    // ---- coming-soon locales (honest: voice not yet validated) ----
+    pl:{_flag:"🇵🇱",_name:"Polski",_soon:true,
+      soon_h:"Nido już wkrótce w Twojej społeczności",
+      soon_p:"Dopracowujemy głos, żeby brzmiał idealnie po polsku. Zostaw kontakt — będziesz jednym z pierwszych.",
+      soon_ph:"WhatsApp lub e-mail",soon_btn:"Powiadom mnie",soon_ok:"Dziękujemy! Odezwiemy się wkrótce."},
+    ru:{_flag:"🇷🇺",_name:"Русский",_soon:true,
+      soon_h:"Nido скоро придёт в ваше сообщество",
+      soon_p:"Мы настраиваем голос, чтобы он звучал безупречно по-русски. Оставьте контакт — и вы будете одним из первых.",
+      soon_ph:"WhatsApp или эл. почта",soon_btn:"Сообщить мне",soon_ok:"Спасибо! Мы скоро свяжемся с вами."},
+    zh:{_flag:"🇨🇳",_name:"中文",_soon:true,
+      soon_h:"Nido 即将服务您的社区",
+      soon_p:"我们正在打磨中文语音，让它听起来完美。留下联系方式，您将第一批用上。",
+      soon_ph:"WhatsApp 或邮箱",soon_btn:"通知我",soon_ok:"谢谢！我们会尽快联系您。"}
+  };
+
+  let lang = "es";
+  const $ = s => document.querySelector(s);
+  const $$ = s => document.querySelectorAll(s);
+
+  // ---------- render ----------
+  function render(l){
+    const full = I18N[l];
+    if(!full || full._soon){ openModal(l); return; }
+    lang = l;
+    document.documentElement.lang = full._htmlLang;
+    $("#langflag").textContent = full._flag;
+    $("#langname").textContent = full._name;
+    $$("[data-i18n]").forEach(el=>{
+      const k = el.getAttribute("data-i18n");
+      if(full[k]!==undefined) el.innerHTML = full[k];
+    });
+    $$("[data-i18n-html]").forEach(el=>{
+      const k = el.getAttribute("data-i18n-html");
+      if(full[k]!==undefined) el.innerHTML = full[k];
+    });
+    buildFaqs(full.faqs);
+    try{ localStorage.setItem("nido_lang", l); }catch(e){}
+  }
+
+  function buildFaqs(faqs){
+    const list = $("#faqlist");
+    list.innerHTML = "";
+    faqs.forEach(([q,a])=>{
+      const d = document.createElement("div");
+      d.className = "qa";
+      d.innerHTML = '<button>'+q+'<svg class="chev" width="20" height="20" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></button><div class="ans"><p>'+a+'</p></div>';
+      d.querySelector("button").onclick = ()=> d.classList.toggle("open");
+      list.appendChild(d);
+    });
+  }
+
+  // ---------- language menu ----------
+  $("#langbtn").onclick = e=>{ e.stopPropagation(); $("#langmenu").classList.toggle("open"); };
+  document.addEventListener("click", ()=> $("#langmenu").classList.remove("open"));
+  $$(".langmenu button").forEach(b=> b.onclick = ()=>{ $("#langmenu").classList.remove("open"); render(b.dataset.lang); });
+
+  // ---------- coming-soon modal ----------
+  let pendingLang = null;
+  function openModal(l){
+    pendingLang = l; const d = I18N[l];
+    $("#soon_h").textContent = d.soon_h; $("#soon_p").textContent = d.soon_p;
+    $("#soon_email").placeholder = d.soon_ph; $("#soon_btn").textContent = d.soon_btn;
+    $("#soonmodal").classList.add("open");
+  }
+  window.NIDO = window.NIDO || {};
+  window.NIDO.closeModal = ()=> $("#soonmodal").classList.remove("open");
+  window.NIDO.joinWaitlist = ()=>{
+    const v = $("#soon_email").value.trim();
+    if(!v){ $("#soon_email").focus(); return; }
+    // TODO: POST {lang:pendingLang, contact:v} to your GHL/Sheet waitlist endpoint.
+    console.log("WAITLIST", pendingLang, v);
+    const d = I18N[pendingLang];
+    $("#soonmodal .modal-card").innerHTML = '<div class="seed">🌱</div><h3>'+d.soon_ok+'</h3>';
+    setTimeout(()=> $("#soonmodal").classList.remove("open"), 2200);
+  };
+
+  // ---------- booking ----------
+  window.NIDO.book = function(e){
+    e.preventDefault();
+    const f = e.target;
+    const data = {name:f.name.value, biz:f.biz.value, phone:f.phone.value, type:f.type.value, lang:lang};
+    // TODO: POST `data` to GHL inbound webhook / Calendly / Formspree. For now we log + confirm.
+    console.log("BOOKING", data);
+    $("#bookform").style.display = "none";
+    $("#booksuccess").classList.add("show");
+    return false;
+  };
+
+  // ============================================================
+  //  LIVE VOICE DEMO — WebAudio ring + SpeechSynthesis greeting
+  // ============================================================
+  const demo = { active:false, timers:[], audioCtx:null };
+
+  function script(biz){
+    if(lang==="en"){
+      return [
+        {who:"ai",   t:"Thanks for calling "+biz+". Quick note — this call may be recorded. I'm the front desk, here 24/7. How can I help?"},
+        {who:"caller",t:"Hi, do you have anything open tomorrow? My car's making a noise."},
+        {who:"ai",   t:"Of course. I've got 10:30 or 2 PM tomorrow. Which works better for you?"},
+        {who:"caller",t:"10:30 is good."},
+        {who:"ai",   t:"Perfect — you're booked for 10:30. I'll text you a reminder. Thanks for choosing us!"}
+      ];
+    }
+    return [
+      {who:"ai",   t:"Gracias por llamar a "+biz+". Una nota: esta llamada puede ser grabada. Soy la recepcionista, aquí las 24 horas. ¿En qué le ayudo?"},
+      {who:"caller",t:"Buenas, ¿tiene espacio mañana? El carro está haciendo un ruido."},
+      {who:"ai",   t:"Claro que sí. Tengo mañana a las 10:30 o a las 2 de la tarde. ¿Cuál le acomoda?"},
+      {who:"caller",t:"A las 10:30 está bien."},
+      {who:"ai",   t:"Perfecto, le agendo a las 10:30. Le mando un recordatorio por mensaje. ¡Gracias por la confianza!"}
+    ];
+  }
+
+  function ring(){ // synthesize a short US ring tone
+    try{
+      const ctx = demo.audioCtx = demo.audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+      [0,0.05].forEach((off,i)=>{
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = i? 480 : 440; o.type="sine";
+        o.connect(g); g.connect(ctx.destination);
+        const start = ctx.currentTime+off;
+        g.gain.setValueAtTime(0.0001,start);
+        g.gain.exponentialRampToValueAtTime(0.12,start+0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001,start+1.6);
+        o.start(start); o.stop(start+1.7);
+      });
+    }catch(e){}
+  }
+
+  function pickVoice(code){
+    const vs = speechSynthesis.getVoices();
+    return vs.find(v=>v.lang===code) || vs.find(v=>v.lang && v.lang.slice(0,2)===code.slice(0,2)) || null;
+  }
+  function say(text, done){
+    try{
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = I18N[lang]._speak; u.rate = .98; u.pitch = 1.05;
+      const v = pickVoice(u.lang); if(v) u.voice = v;
+      u.onend = done; speechSynthesis.cancel(); speechSynthesis.speak(u);
+      // safety timeout in case onend doesn't fire
+      demo.timers.push(setTimeout(done, Math.min(9000, 1400 + text.length*65)));
+    }catch(e){ demo.timers.push(setTimeout(done, 1600)); }
+  }
+
+  function addBubble(who, text){
+    const t = $("#transcript");
+    const b = document.createElement("div");
+    b.className = "bubble "+who; b.textContent = text;
+    t.appendChild(b); t.scrollTop = t.scrollHeight;
+  }
+
+  function setStatus(k){ $("#callstatus").textContent = I18N[lang][k]; }
+
+  window.NIDO.toggleCall = function(){
+    if(demo.active){ endCall(); return; }
+    startCall();
+  };
+
+  function startCall(){
+    const biz = ($("#bizname").value.trim() || (lang==="en"?"your business":"su negocio"));
+    $("#callwho").textContent = biz;
+    $("#transcript").innerHTML = "";
+    $("#callbtnlabel").textContent = "✕";
+    $("#callbtn").classList.add("hangup");
+    $("#avatar").classList.add("ring");
+    demo.active = true;
+    setStatus("demo_ringing");
+    ring();
+
+    const lines = script(biz);
+    let i = 0;
+    const step = ()=>{
+      if(!demo.active) return;
+      if(i>=lines.length){ setStatus("demo_ended"); $("#avatar").classList.remove("ring"); $("#callbtnlabel").textContent="↻"; $("#callbtn").classList.remove("hangup"); demo.active=false; return; }
+      const line = lines[i++];
+      if(i===1){ setStatus("demo_live"); $("#avatar").classList.remove("ring"); }
+      addBubble(line.who, line.t);
+      if(line.who==="ai"){ say(line.t, step); }
+      else { demo.timers.push(setTimeout(step, 1500)); }
+    };
+    // wait out the ring, then begin
+    demo.timers.push(setTimeout(step, 1700));
+  }
+
+  function endCall(){
+    demo.active = false;
+    demo.timers.forEach(clearTimeout); demo.timers = [];
+    try{ speechSynthesis.cancel(); }catch(e){}
+    $("#avatar").classList.remove("ring");
+    $("#callbtnlabel").textContent = "📞";
+    $("#callbtn").classList.remove("hangup");
+    setStatus("demo_idle");
+  }
+
+  // prime voices (some browsers load async)
+  if("speechSynthesis" in window){ speechSynthesis.onvoiceschanged = ()=>{}; speechSynthesis.getVoices(); }
+
+  // ---------- reveal on scroll ----------
+  const io = new IntersectionObserver((es)=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target);} }),{threshold:.12});
+  $$(".reveal").forEach(el=>io.observe(el));
+
+  // ---------- init ----------
+  let saved="es"; try{ saved = localStorage.getItem("nido_lang")||"es"; }catch(e){}
+  render(I18N[saved] && !I18N[saved]._soon ? saved : "es");
+})();
+</script>
+</body>
+</html>

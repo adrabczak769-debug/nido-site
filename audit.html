@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nido · ¿Cuánto está perdiendo en llamadas?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{--primary:#C75B39;--primary-deep:#A8462A;--accent:#E2A23B;--ink:#211A15;--ink-soft:#5c5046;--bg:#F7F1E7;--card:#FFFDF8;--line:#E7DECF;--green:#3f7d5b;--shadow:0 18px 50px -22px rgba(33,26,21,.35)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;padding:30px 18px}
+  .serif{font-family:'Fraunces',Georgia,serif}
+  .shell{max-width:880px;margin:0 auto}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+  .logo{display:flex;align-items:center;gap:8px;font-family:'Fraunces';font-weight:600;font-size:1.3rem}
+  .langtoggle{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px}
+  .langtoggle button{border:none;background:none;padding:7px 14px;border-radius:999px;cursor:pointer;font-family:'Inter';font-weight:600;font-size:.86rem;color:var(--ink-soft)}
+  .langtoggle button.on{background:var(--primary);color:#fff}
+  .head{text-align:center;margin-bottom:30px}
+  .eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--primary);margin-bottom:10px}
+  .head h1{font-size:clamp(1.9rem,4.6vw,2.9rem);font-weight:600;line-height:1.1;margin-bottom:10px;letter-spacing:-.01em}
+  .head p{color:var(--ink-soft);font-size:1.05rem;max-width:48ch;margin:0 auto}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:var(--shadow)}
+  .field{margin-bottom:20px}
+  .field:last-child{margin-bottom:0}
+  .field label{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;font-size:.92rem;margin-bottom:9px}
+  .field label .val{font-family:'Fraunces';color:var(--primary);font-size:1.25rem;font-weight:600}
+  input[type=range]{-webkit-appearance:none;width:100%;height:7px;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--primary));outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--primary);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--primary);cursor:pointer}
+  .hint{font-size:.78rem;color:var(--ink-soft);margin-top:6px}
+  /* result */
+  .result{background:linear-gradient(165deg,#2a1d13,#3a2418);color:#f7eede;display:flex;flex-direction:column;justify-content:center;text-align:center;border:none}
+  .result .lbl{font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;color:#d9c4a8;opacity:.85}
+  .result .big{font-family:'Fraunces';font-weight:700;font-size:clamp(3rem,9vw,4.6rem);color:var(--accent);line-height:1;margin:8px 0 2px}
+  .result .per{color:#cdbfae;font-size:.95rem;margin-bottom:22px}
+  .result .row{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid rgba(255,255,255,.12);font-size:.95rem}
+  .result .row b{font-family:'Fraunces';font-weight:600}
+  .result .recover{background:rgba(63,125,91,.22);border:1px solid rgba(63,125,91,.5);border-radius:14px;padding:14px;margin-top:18px}
+  .result .recover .n{font-family:'Fraunces';font-size:1.6rem;color:#9fe0bb;font-weight:600}
+  .result .recover .t{font-size:.82rem;color:#cfe9d9}
+  .cta{display:block;text-align:center;background:var(--primary);color:#fff;text-decoration:none;font-weight:700;padding:16px;border-radius:14px;margin-top:20px;transition:.2s}
+  .cta:hover{background:var(--primary-deep)}
+  .foot{text-align:center;color:var(--ink-soft);font-size:.78rem;margin-top:24px;line-height:1.6}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="top">
+    <div class="logo">🪺 Nido</div>
+    <div class="langtoggle">
+      <button id="bes" class="on" onclick="setLang('es')">Español</button>
+      <button id="ben" onclick="setLang('en')">English</button>
+    </div>
+  </div>
+
+  <div class="head">
+    <div class="eyebrow" data-t="eyebrow">Calculadora gratis</div>
+    <h1 class="serif" data-t="h1">¿Cuánto dinero se le va por el teléfono?</h1>
+    <p data-t="sub">Mueva los controles con sus números reales. Le decimos, sin adornos, cuánto trabajo se está perdiendo cada mes por llamadas que nadie contesta.</p>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="field">
+        <label><span data-t="q1">Llamadas que recibe al día</span><span class="val" id="v1">25</span></label>
+        <input type="range" id="calls" min="5" max="120" value="25" oninput="calc()" />
+      </div>
+      <div class="field">
+        <label><span data-t="q2">¿Cuántas se quedan sin contestar al día?</span><span class="val" id="v2">8</span></label>
+        <input type="range" id="missed" min="0" max="40" value="8" oninput="calc()" />
+        <div class="hint" data-t="h2">Noches, domingos, hora pico, manos ocupadas…</div>
+      </div>
+      <div class="field">
+        <label><span data-t="q3">Días abiertos a la semana</span><span class="val" id="v3">6</span></label>
+        <input type="range" id="days" min="3" max="7" value="6" oninput="calc()" />
+      </div>
+      <div class="field">
+        <label><span data-t="q4">Valor promedio de un trabajo ($)</span><span class="val" id="v4">$220</span></label>
+        <input type="range" id="value" min="40" max="1500" step="10" value="220" oninput="calc()" />
+      </div>
+      <div class="field">
+        <label><span data-t="q5">De cada 10 que contesta, ¿cuántas se vuelven cliente?</span><span class="val" id="v5">4</span></label>
+        <input type="range" id="close" min="1" max="9" value="4" oninput="calc()" />
+      </div>
+    </div>
+
+    <div class="card result">
+      <div class="lbl" data-t="rlbl">Está perdiendo aproximadamente</div>
+      <div class="big" id="lostMo">$0</div>
+      <div class="per" data-t="permo">al mes en trabajo</div>
+      <div class="row"><span data-t="r1">Llamadas perdidas al mes</span><b id="missedMo">0</b></div>
+      <div class="row"><span data-t="r2">Clientes perdidos al mes</span><b id="lostJobs">0</b></div>
+      <div class="row"><span data-t="r3">Perdido al año</span><b id="lostYr">$0</b></div>
+      <div class="recover">
+        <div class="n" id="recover">$0<span style="font-size:.9rem" data-t="permo2"> /mes</span></div>
+        <div class="t" data-t="rec">≈ lo que Nido le recupera contestando y agendando esas llamadas</div>
+      </div>
+      <a class="cta" href="index.html#book" data-t="cta">Recuperar este dinero →</a>
+    </div>
+  </div>
+
+  <p class="foot" data-t="foot">Estimación basada en sus propios números. Resultados reales varían por negocio. Nido contesta, recupera llamadas perdidas y agenda — en español, 24 horas.</p>
+</div>
+
+<script>
+const T={
+  es:{eyebrow:"Calculadora gratis",h1:"¿Cuánto dinero se le va por el teléfono?",sub:"Mueva los controles con sus números reales. Le decimos, sin adornos, cuánto trabajo se está perdiendo cada mes por llamadas que nadie contesta.",q1:"Llamadas que recibe al día",q2:"¿Cuántas se quedan sin contestar al día?",h2:"Noches, domingos, hora pico, manos ocupadas…",q3:"Días abiertos a la semana",q4:"Valor promedio de un trabajo ($)",q5:"De cada 10 que contesta, ¿cuántas se vuelven cliente?",rlbl:"Está perdiendo aproximadamente",permo:"al mes en trabajo",permo2:" /mes",r1:"Llamadas perdidas al mes",r2:"Clientes perdidos al mes",r3:"Perdido al año",rec:"≈ lo que Nido le recupera contestando y agendando esas llamadas",cta:"Recuperar este dinero →",foot:"Estimación basada en sus propios números. Resultados reales varían por negocio. Nido contesta, recupera llamadas perdidas y agenda — en español, 24 horas."},
+  en:{eyebrow:"Free calculator",h1:"How much money is slipping through your phone?",sub:"Move the sliders with your real numbers. We'll tell you straight how much work you lose every month to calls nobody answers.",q1:"Calls you get per day",q2:"How many go unanswered per day?",h2:"Nights, Sundays, rush hour, hands full…",q3:"Days open per week",q4:"Average value of one job ($)",q5:"Of every 10 you answer, how many become customers?",rlbl:"You're losing roughly",permo:"per month in work",permo2:" /mo",r1:"Missed calls per month",r2:"Customers lost per month",r3:"Lost per year",rec:"≈ what Nido recovers by answering & booking those calls",cta:"Recover this money →",foot:"Estimate based on your own numbers. Real results vary by business. Nido answers, recovers missed calls, and books — in your language, 24/7."}
+};
+let lang="es";
+const RECOVERY=0.7; // Nido realistically recovers ~70% of missed-call value
+const $=id=>document.getElementById(id);
+function money(n){return "$"+Math.round(n).toLocaleString("en-US");}
+function setLang(l){lang=l;$("bes").classList.toggle("on",l==="es");$("ben").classList.toggle("on",l==="en");
+  document.documentElement.lang=l;document.querySelectorAll("[data-t]").forEach(e=>{const k=e.getAttribute("data-t");if(T[l][k]!==undefined)e.textContent=T[l][k];});calc();}
+function calc(){
+  const calls=+$("calls").value, missed=Math.min(+$("missed").value,calls), days=+$("days").value, val=+$("value").value, close=+$("close").value;
+  $("v1").textContent=calls; $("v2").textContent=missed; $("v3").textContent=days; $("v4").textContent=money(val); $("v5").textContent=close;
+  const weeks=4.33;
+  const missedMo=missed*days*weeks;
+  const lostJobs=missedMo*(close/10);
+  const lostMo=lostJobs*val;
+  $("missedMo").textContent=Math.round(missedMo).toLocaleString("en-US");
+  $("lostJobs").textContent=Math.round(lostJobs).toLocaleString("en-US");
+  $("lostMo").textContent=money(lostMo);
+  $("lostYr").textContent=money(lostMo*12);
+  $("recover").innerHTML=money(lostMo*RECOVERY)+'<span style="font-size:.9rem">'+T[lang].permo2+'</span>';
+}
+calc();
+</script>
+</body>
+</html>
